@@ -46,15 +46,15 @@ export default async (req: Request, context: Context) => {
   console.log("[githubIssue_qing] 参数提取完成", { title, assignee });
 
   // 3. 从环境变量读取配置
-  const githubToken_qing = process.env.GITHUB_TOKEN;
+  const githubToken = process.env.GITHUB_TOKEN;
   const repoOwner = "kent109";
-  const repoName = "UnicornPlayer";
+  const repoName = "qing";
   console.log("[githubIssue_qing] 环境变量检查", {
-    hasgithubToken_qing: Boolean(githubToken_qing),
+    hasgithubToken: Boolean(githubToken),
     repoOwner,
     repoName,
   });
-  if (!githubToken_qing) {
+  if (!githubToken) {
     console.warn("[githubIssue_qing] 未配置 GITHUB_TOKEN，GitHub API 将返回 401");
   }
 
@@ -72,12 +72,13 @@ export default async (req: Request, context: Context) => {
   // 5. 调用 GitHub API 创建 Issue
   const url = `https://api.github.com/repos/${repoOwner}/${repoName}/issues`;
   const headers = {
-    Authorization: `token ${githubToken_qing}`,
+    Authorization: `token ${githubToken}`,
     Accept: "application/vnd.github.v3+json",
     "User-Agent": "MyAppFeedback",
     "Content-Type": "application/json",
   };
-  const payload: Record<string, unknown> = { title, body: issueBody };
+  const displayTitle = `[App]` + title;
+  const payload: Record<string, unknown> = { title: displayTitle, body: issueBody };
   if (assignee) payload.assignee = assignee;
   console.log("[githubIssue_qing] 请求 GitHub", { url, payload });
 
